@@ -874,6 +874,7 @@
             <a href="{% url 'editar' %}" class="nav-link {% if request.resolver_match.url_name == 'editar' or request.resolver_match.url_name == 'atualizar' %}active{% endif %}">Gerenciar</a>
             <a href="{% url 'adicionar' %}" class="nav-link {% if request.resolver_match.url_name == 'adicionar' %}active{% endif %}">Novo Produto</a>
             <a href="{% url 'relatorios' %}" class="nav-link {% if request.resolver_match.url_name == 'relatorios' %}active{% endif %}">Relatórios</a>
+            <a href="{% url 'api_docs' %}" class="nav-link {% if request.resolver_match.url_name == 'api_docs' %}active{% endif %}">API / Lote</a>
         </nav>
         {% endif %}
 

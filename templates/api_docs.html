@@ -1,0 +1,534 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .api-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+    }
+
+    .section-desc {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        margin-bottom: 18px;
+    }
+
+    .controls-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        align-items: end;
+        margin-bottom: 16px;
+    }
+
+    .control-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 6px;
+    }
+
+    .check-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg-subtle);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .check-inline input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        cursor: pointer;
+    }
+
+    .json-editor {
+        width: 100%;
+        min-height: 250px;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+        resize: vertical;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .json-editor:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-ring);
+        background: var(--bg-surface);
+    }
+
+    .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+    }
+
+    .response-panel {
+        margin-top: 22px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+    }
+
+    .response-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+    }
+
+    .status-ok {
+        background: var(--success-bg);
+        border-color: var(--success-border);
+        color: var(--success-text);
+    }
+
+    .status-err {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-text);
+    }
+
+    .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .summary-item {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+    }
+
+    .summary-item span {
+        display: block;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    .summary-item strong {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .code-output {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--text-primary);
+        overflow-x: auto;
+        max-height: 360px;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .endpoint-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .endpoint-item {
+        padding: 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+    }
+
+    .endpoint-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+    }
+
+    .method-badge {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+        letter-spacing: 0.03em;
+    }
+
+    .method-get {
+        background: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .method-post {
+        background: var(--success-bg);
+        color: var(--success-text);
+        border: 1px solid var(--success-border);
+    }
+
+    .endpoint-path {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .endpoint-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .curl-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 960px) {
+        .api-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .controls-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">API &amp; Importação em Lote</h1>
+        <p class="page-subtitle">Sincronize múltiplos produtos de uma só vez via Bulk Upsert (JSON) ou integre sistemas externos via REST.</p>
+    </div>
+
+    <a href="{% url 'visualizar' %}" class="btn btn-outline">
+        Ver Estoque Atual
+    </a>
+</div>
+
+<div class="api-layout">
+    <!-- CONSOLE INTERATIVO -->
+    <div class="card">
+        <div class="section-title">Console de Sincronização em Lote</div>
+        <p class="section-desc">
+            Envie um lote JSON para <code>POST /api/itens/lote/</code>. Códigos novos são criados e códigos já existentes são atualizados automaticamente no seu inventário.
+        </p>
+
+        {% csrf_token %}
+
+        <div class="controls-row">
+            <div class="control-group">
+                <label for="modoSelect">Comportamento da quantidade (Upsert)</label>
+                <select id="modoSelect">
+                    <option value="substituir">Substituir quantidade existente (sincronização ERP)</option>
+                    <option value="somar">Somar à quantidade existente (entrada de remessa)</option>
+                </select>
+            </div>
+
+            <label class="check-inline" for="atomicoCheck">
+                <input type="checkbox" id="atomicoCheck">
+                Modo atômico
+            </label>
+        </div>
+
+        <textarea id="jsonInput" class="json-editor" spellcheck="false"></textarea>
+
+        <input type="file" id="arquivoJson" accept=".json,application/json" class="hidden">
+
+        <div class="toolbar">
+            <button type="button" class="btn btn-primary" id="btnEnviarLote" onclick="enviarLote()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" x2="12" y1="3" y2="15"/>
+                </svg>
+                Enviar Lote
+            </button>
+
+            <button type="button" class="btn btn-outline" onclick="consultarEstoqueApi()">
+                Consultar GET /api/itens/
+            </button>
+
+            <button type="button" class="btn btn-light" onclick="carregarExemplo()">
+                Carregar Exemplo
+            </button>
+
+            <button type="button" class="btn btn-light" onclick="document.getElementById('arquivoJson').click()">
+                Abrir Arquivo .JSON
+            </button>
+        </div>
+
+        <div id="responsePanel" class="response-panel hidden">
+            <div class="response-header">
+                <span class="section-title" style="margin-bottom: 0;">Resposta da API</span>
+                <span id="statusPill" class="status-pill">HTTP 200</span>
+            </div>
+
+            <div id="summaryStrip" class="summary-strip hidden">
+                <div class="summary-item">
+                    <span>Criados</span>
+                    <strong id="sumCriados">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Atualizados</span>
+                    <strong id="sumAtualizados">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Erros</span>
+                    <strong id="sumErros">0</strong>
+                </div>
+            </div>
+
+            <pre id="responseOutput" class="code-output"></pre>
+        </div>
+    </div>
+
+    <!-- DOCUMENTAÇÃO DOS ENDPOINTS -->
+    <div class="card">
+        <div class="section-title">Endpoints Disponíveis</div>
+        <p class="section-desc">
+            Autenticação aceita via <strong>HTTP Basic Auth</strong> (usuário e senha da conta) para clientes externos (Postman, Insomnia, curl) ou via sessão ativa do navegador.
+        </p>
+
+        <div class="endpoint-list">
+            <div class="endpoint-item">
+                <div class="endpoint-top">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint-path">/api/itens/lote/</span>
+                </div>
+                <p class="endpoint-desc">Importa e sincroniza até 500 produtos em lote (Bulk Upsert) nos modos <code>substituir</code> ou <code>somar</code>, com suporte a transação atômica.</p>
+            </div>
+
+            <div class="endpoint-item">
+                <div class="endpoint-top">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint-path">/api/itens/</span>
+                </div>
+                <p class="endpoint-desc">Retorna o inventário do usuário autenticado em JSON com totais consolidados. Aceita filtros <code>?q=</code> e <code>?codigo=</code>.</p>
+            </div>
+
+            <div class="endpoint-item">
+                <div class="endpoint-top">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint-path">/api/itens/&lt;codigo&gt;/</span>
+                </div>
+                <p class="endpoint-desc">Consulta um produto específico pelo código no estoque do usuário autenticado.</p>
+            </div>
+
+            <div class="endpoint-item">
+                <div class="endpoint-top">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint-path">/api/health/</span>
+                </div>
+                <p class="endpoint-desc">Health check público da API e da conexão com o banco PostgreSQL.</p>
+            </div>
+        </div>
+
+        <div class="curl-header">
+            <span class="section-title" style="margin-bottom: 0;">Exemplo via cURL (externo)</span>
+            <button type="button" class="btn btn-light btn-sm" id="btnCopiarCurl" onclick="copiarCurl()">
+                Copiar
+            </button>
+        </div>
+        <pre id="curlExample" class="code-output"></pre>
+    </div>
+</div>
+
+<script>
+const EXEMPLO_LOTE = [
+    {
+        codigo: 'PAR-001',
+        nome: 'Parafuso Sextavado M8',
+        quantidade: 120,
+        valor_unitario: 0.85
+    },
+    {
+        codigo: 'MAR-010',
+        nome: 'Martelo Unha 27mm',
+        quantidade: 15,
+        valor_unitario: 48.90
+    },
+    {
+        codigo: 'FIT-005',
+        nome: 'Fita Isolante 20m',
+        quantidade: 40,
+        valor_unitario: 9.50
+    }
+];
+
+const jsonInput = document.getElementById('jsonInput');
+const modoSelect = document.getElementById('modoSelect');
+const atomicoCheck = document.getElementById('atomicoCheck');
+const responsePanel = document.getElementById('responsePanel');
+const statusPill = document.getElementById('statusPill');
+const summaryStrip = document.getElementById('summaryStrip');
+const responseOutput = document.getElementById('responseOutput');
+const curlExample = document.getElementById('curlExample');
+
+function carregarExemplo() {
+    jsonInput.value = JSON.stringify(EXEMPLO_LOTE, null, 2);
+}
+
+function atualizarCurl() {
+    const baseUrl = window.location.origin;
+    const usuario = '{{ user.username|escapejs }}' || 'SEU_USUARIO';
+    curlExample.textContent =
+`curl -X POST "${baseUrl}/api/itens/lote/" \\
+  -u "${usuario}:SUA_SENHA" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "modo": "substituir",
+    "atomico": false,
+    "itens": [
+      {"codigo": "PAR-001", "nome": "Parafuso M8", "quantidade": 120, "valor_unitario": 0.85}
+    ]
+  }'`;
+}
+
+function copiarCurl() {
+    navigator.clipboard.writeText(curlExample.textContent).then(function () {
+        const btn = document.getElementById('btnCopiarCurl');
+        btn.textContent = 'Copiado';
+        setTimeout(function () {
+            btn.textContent = 'Copiar';
+        }, 1800);
+    });
+}
+
+function exibirResposta(httpStatus, data) {
+    responsePanel.classList.remove('hidden');
+    statusPill.textContent = 'HTTP ' + httpStatus;
+    statusPill.className = 'status-pill ' + (httpStatus >= 200 && httpStatus < 300 ? 'status-ok' : 'status-err');
+
+    if (data && data.resumo) {
+        summaryStrip.classList.remove('hidden');
+        document.getElementById('sumCriados').textContent = data.resumo.criados;
+        document.getElementById('sumAtualizados').textContent = data.resumo.atualizados;
+        document.getElementById('sumErros').textContent = data.resumo.erros;
+    } else {
+        summaryStrip.classList.add('hidden');
+    }
+
+    responseOutput.textContent = JSON.stringify(data, null, 2);
+}
+
+async function enviarLote() {
+    const btn = document.getElementById('btnEnviarLote');
+    let parsed;
+
+    try {
+        parsed = JSON.parse(jsonInput.value);
+    } catch (e) {
+        exibirResposta(400, { erro: 'JSON inválido no editor: ' + e.message });
+        return;
+    }
+
+    const payload = Array.isArray(parsed)
+        ? {
+            modo: modoSelect.value,
+            atomico: atomicoCheck.checked,
+            itens: parsed
+        }
+        : parsed;
+
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    btn.disabled = true;
+    try {
+        const resp = await fetch('/api/itens/lote/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        exibirResposta(resp.status, data);
+    } catch (e) {
+        exibirResposta(500, { erro: 'Falha ao comunicar com a API.' });
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function consultarEstoqueApi() {
+    try {
+        const resp = await fetch('/api/itens/');
+        const data = await resp.json();
+        exibirResposta(resp.status, data);
+    } catch (e) {
+        exibirResposta(500, { erro: 'Falha ao consultar GET /api/itens/.' });
+    }
+}
+
+document.getElementById('arquivoJson').addEventListener('change', function (event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        jsonInput.value = e.target.result;
+    };
+    reader.readAsText(file, 'utf-8');
+    event.target.value = '';
+});
+
+carregarExemplo();
+atualizarCurl();
+</script>
+
+{% endblock %}

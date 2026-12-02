@@ -157,6 +157,25 @@
             <p>Acompanhe indicadores consolidados de volume e valor total estocado.</p>
         </div>
     </a>
+
+    <a href="{% url 'api_docs' %}" class="menu-card">
+        <div class="menu-card-top">
+            <span class="menu-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"/>
+                    <polyline points="8 6 2 12 8 18"/>
+                </svg>
+            </span>
+            <svg class="menu-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <div>
+            <h2>API &amp; Importação em Lote</h2>
+            <p>Sincronize produtos em massa via JSON (Bulk Upsert) e consulte a documentação REST.</p>
+        </div>
+    </a>
 </div>
 
 {% endblock %}

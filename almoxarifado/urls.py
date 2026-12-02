@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path
-from estoque import views
+from estoque import api, views
 
 urlpatterns = [
 
@@ -116,6 +116,38 @@ urlpatterns = [
         'offline/',
         views.offline,
         name='offline'
+    ),
+
+    # API REST & IMPORTAÇÃO EM LOTE
+
+    path(
+        'api/health/',
+        api.api_health,
+        name='api_health'
+    ),
+
+    path(
+        'api/docs/',
+        api.api_docs,
+        name='api_docs'
+    ),
+
+    path(
+        'api/itens/',
+        api.api_itens,
+        name='api_itens'
+    ),
+
+    path(
+        'api/itens/lote/',
+        api.api_itens_lote,
+        name='api_itens_lote'
+    ),
+
+    path(
+        'api/itens/<str:codigo>/',
+        api.api_item_por_codigo,
+        name='api_item_por_codigo'
     ),
 
 ]
