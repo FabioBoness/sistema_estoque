@@ -3,8 +3,17 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Super Estoque &mdash; Criar Conta</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1e3a5f" id="themeColorMeta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Super Estoque">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
 
     <script>
         (function () {
@@ -12,6 +21,10 @@
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             const theme = saved || (prefersDark ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
+            const meta = document.getElementById('themeColorMeta');
+            if (meta) {
+                meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#1e3a5f');
+            }
         })();
     </script>
 
@@ -409,6 +422,16 @@ function alternarTema() {
     const proximo = atual === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', proximo);
     localStorage.setItem('superestoque_theme', proximo);
+    const meta = document.getElementById('themeColorMeta');
+    if (meta) {
+        meta.setAttribute('content', proximo === 'dark' ? '#0b1120' : '#1e3a5f');
+    }
+}
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
 }
 
 function togglePassword(inputId, btn) {

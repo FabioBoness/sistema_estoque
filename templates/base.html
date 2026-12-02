@@ -3,8 +3,17 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Super Estoque</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1e3a5f" id="themeColorMeta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Super Estoque">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
 
     <script>
         (function () {
@@ -12,6 +21,10 @@
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             const theme = saved || (prefersDark ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
+            const meta = document.getElementById('themeColorMeta');
+            if (meta) {
+                meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#1e3a5f');
+            }
         })();
     </script>
 
@@ -280,6 +293,17 @@
 
         .btn-logout:hover {
             background: var(--danger-bg);
+        }
+
+        .btn-install {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .btn-install:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
         }
 
         /* ==========================
@@ -773,8 +797,53 @@
                 order: 3;
                 width: 100%;
                 overflow-x: auto;
-                padding-top: 6px;
+                -webkit-overflow-scrolling: touch;
+                padding-top: 8px;
                 border-top: 1px solid var(--border);
+            }
+
+            .nav-link {
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                width: 92%;
+                margin: 20px auto 32px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .logo-sub {
+                display: none;
+            }
+
+            .header-btn {
+                padding: 0 10px;
+                font-size: 13px;
+            }
+
+            .btn-profile span,
+            .btn-logout span {
+                display: none;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .table th,
+            .table td {
+                padding: 12px 14px;
+                font-size: 13.5px;
+            }
+
+            .footer-inner {
+                justify-content: center;
+                text-align: center;
             }
         }
     </style>
@@ -809,6 +878,21 @@
         {% endif %}
 
         <div class="header-actions">
+            <button
+                type="button"
+                class="header-btn btn-install hidden"
+                id="btnInstallPwa"
+                onclick="instalarPwa()"
+                title="Instalar aplicativo no dispositivo"
+            >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                <span>Instalar App</span>
+            </button>
+
             <button
                 type="button"
                 class="theme-toggle"
@@ -919,6 +1003,49 @@ function alternarTema() {
     const proximo = atual === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', proximo);
     localStorage.setItem('superestoque_theme', proximo);
+    const meta = document.getElementById('themeColorMeta');
+    if (meta) {
+        meta.setAttribute('content', proximo === 'dark' ? '#0b1120' : '#1e3a5f');
+    }
+}
+
+let deferredInstallPrompt = null;
+const btnInstallPwa = document.getElementById('btnInstallPwa');
+
+window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (btnInstallPwa) {
+        btnInstallPwa.classList.remove('hidden');
+    }
+});
+
+window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    if (btnInstallPwa) {
+        btnInstallPwa.classList.add('hidden');
+    }
+});
+
+async function instalarPwa() {
+    if (!deferredInstallPrompt) {
+        return;
+    }
+    deferredInstallPrompt.prompt();
+    try {
+        await deferredInstallPrompt.userChoice;
+    } finally {
+        deferredInstallPrompt = null;
+        if (btnInstallPwa) {
+            btnInstallPwa.classList.add('hidden');
+        }
+    }
+}
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
 }
 
 const modalContato = document.getElementById('modalContato');

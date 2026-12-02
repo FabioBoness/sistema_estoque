@@ -98,4 +98,24 @@ urlpatterns = [
         name='excluir_perfil'
     ),
 
+    # PWA
+
+    path(
+        'manifest.json',
+        views.pwa_manifest,
+        name='pwa_manifest'
+    ),
+
+    path(
+        'sw.js',
+        views.pwa_service_worker,
+        name='pwa_sw'
+    ),
+
+    path(
+        'offline/',
+        views.offline,
+        name='offline'
+    ),
+
 ]

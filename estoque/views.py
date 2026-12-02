@@ -1,4 +1,5 @@
 import base64
+import json
 import re
 
 from django.shortcuts import (
@@ -577,3 +578,66 @@ def excluir_perfil(request):
         return redirect('/')
 
     return redirect('/perfil/')
+
+
+# PWA (MANIFEST, SERVICE WORKER E TELA OFFLINE)
+
+def pwa_manifest(request):
+
+    manifest = {
+        'name': 'Super Estoque — Gestão de Inventário',
+        'short_name': 'Super Estoque',
+        'description': 'Sistema de controle de estoque com geração de etiquetas QR Code.',
+        'start_url': '/',
+        'scope': '/',
+        'display': 'standalone',
+        'orientation': 'portrait-primary',
+        'background_color': '#0b1120',
+        'theme_color': '#1e3a5f',
+        'lang': 'pt-BR',
+        'icons': [
+            {
+                'src': '/static/icons/icon-192.png',
+                'sizes': '192x192',
+                'type': 'image/png',
+                'purpose': 'any',
+            },
+            {
+                'src': '/static/icons/icon-512.png',
+                'sizes': '512x512',
+                'type': 'image/png',
+                'purpose': 'any',
+            },
+            {
+                'src': '/static/icons/icon-maskable-512.png',
+                'sizes': '512x512',
+                'type': 'image/png',
+                'purpose': 'maskable',
+            },
+        ],
+    }
+
+    return HttpResponse(
+        json.dumps(manifest, ensure_ascii=False),
+        content_type='application/manifest+json; charset=utf-8'
+    )
+
+
+def pwa_service_worker(request):
+
+    response = render(
+        request,
+        'sw.js',
+        content_type='application/javascript; charset=utf-8'
+    )
+    response['Cache-Control'] = 'no-cache'
+    response['Service-Worker-Allowed'] = '/'
+    return response
+
+
+def offline(request):
+
+    return render(
+        request,
+        'offline.html'
+    )
