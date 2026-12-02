@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .menu-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .menu-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .menu-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .menu-arrow {
+        color: var(--text-muted);
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .menu-card:hover .menu-arrow {
+        transform: translateX(3px);
+        color: var(--accent);
+    }
+
+    .menu-card h2 {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+    }
+
+    .menu-card p {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Painel Principal</h1>
+        <p class="page-subtitle">Bem-vindo, {{ user.username }}. Selecione um módulo para gerenciar o seu inventário.</p>
+    </div>
+</div>
+
+<div class="menu-grid">
+    <a href="/visualizar/" class="menu-card">
+        <div class="menu-card-top">
+            <span class="menu-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                    <path d="m3.3 7 8.7 5 8.7-5"/>
+                    <path d="M12 22V12"/>
+                </svg>
+            </span>
+            <svg class="menu-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <div>
+            <h2>Visualizar Estoque</h2>
+            <p>Consulte itens cadastrados, pesquise por código ou nome e gere etiquetas com QR Code.</p>
+        </div>
+    </a>
+
+    <a href="/editar/" class="menu-card">
+        <div class="menu-card-top">
+            <span class="menu-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/>
+                    <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+                </svg>
+            </span>
+            <svg class="menu-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <div>
+            <h2>Gerenciar Estoque</h2>
+            <p>Atualize quantidades, corrija valores unitários ou remova produtos do inventário.</p>
+        </div>
+    </a>
+
+    <a href="/adicionar/" class="menu-card">
+        <div class="menu-card-top">
+            <span class="menu-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 12h8"/>
+                    <path d="M12 8v8"/>
+                </svg>
+            </span>
+            <svg class="menu-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <div>
+            <h2>Cadastrar Produto</h2>
+            <p>Registre novos itens com código, quantidade inicial e valor unitário.</p>
+        </div>
+    </a>
+
+    <a href="/relatorios/" class="menu-card">
+        <div class="menu-card-top">
+            <span class="menu-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <path d="M18 17V9"/>
+                    <path d="M13 17V5"/>
+                    <path d="M8 17v-3"/>
+                </svg>
+            </span>
+            <svg class="menu-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <div>
+            <h2>Relatórios</h2>
+            <p>Acompanhe indicadores consolidados de volume e valor total estocado.</p>
+        </div>
+    </a>
+</div>
+
+{% endblock %}

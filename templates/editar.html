@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Gerenciar Estoque</h1>
+        <p class="page-subtitle">Selecione um produto para editar seus dados ou removê-lo do inventário.</p>
+    </div>
+
+    <a href="{% url 'adicionar' %}" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+        </svg>
+        Novo Produto
+    </a>
+</div>
+
+<div class="search-bar">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.3-4.3"/>
+    </svg>
+    <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Filtrar por nome do produto ou código..."
+    >
+</div>
+
+<div class="card card-table">
+    {% if itens %}
+    <div class="table-responsive">
+        <table class="table" id="estoqueTable">
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Código</th>
+                    <th style="text-align: right;">Ação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for i in itens %}
+                <tr>
+                    <td class="produto" style="font-weight: 500;">{{ i.nome }}</td>
+                    <td class="codigo"><span class="code-badge">{{ i.codigo }}</span></td>
+                    <td style="text-align: right;">
+                        <a href="/atualizar/{{ i.id }}/" class="btn btn-primary btn-sm">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20h9"/>
+                                <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+                            </svg>
+                            Editar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+        </svg>
+        <h3>Nenhum produto para gerenciar</h3>
+        <p>Cadastre um produto para começar a editar seu inventário.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const searchInput = document.getElementById('searchInput');
+
+if (searchInput) {
+    searchInput.addEventListener('keyup', function () {
+        const filtro = searchInput.value.toLowerCase();
+        const linhas = document.querySelectorAll('#estoqueTable tbody tr');
+
+        linhas.forEach(function (linha) {
+            const produto = linha.querySelector('.produto').textContent.toLowerCase();
+            const codigo = linha.querySelector('.codigo').textContent.toLowerCase();
+
+            linha.style.display = (produto.includes(filtro) || codigo.includes(filtro)) ? '' : 'none';
+        });
+    });
+}
+</script>
+
+{% endblock %}

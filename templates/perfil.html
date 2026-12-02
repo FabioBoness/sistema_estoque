@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .profile-container {
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .profile-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .profile-identity {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 22px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .profile-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .profile-identity h2 {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .profile-identity p {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .danger-panel {
+        background: var(--danger-bg);
+        border: 1px solid var(--danger-border);
+        border-radius: var(--radius-md);
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .danger-panel-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--danger-text);
+        margin-bottom: 14px;
+    }
+
+    .checkbox-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    .checkbox-area input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--danger);
+        cursor: pointer;
+    }
+
+    .checkbox-area label {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Meu Perfil</h1>
+            <p class="page-subtitle">Gerencie suas credenciais e preferências da conta.</p>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <div class="profile-identity">
+            <span class="profile-avatar" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </span>
+            <div>
+                <h2>{{ user.username }}</h2>
+                <p>Conta autenticada no Super Estoque</p>
+            </div>
+        </div>
+
+        {% if erro %}
+        <div class="error-box">
+            {{ erro }}
+        </div>
+        {% endif %}
+
+        {% if sucesso %}
+        <div class="success-box">
+            {{ sucesso }}
+        </div>
+        {% endif %}
+
+        <form method="post" id="perfilForm">
+            {% csrf_token %}
+
+            <input type="hidden" name="acao" id="acaoInput">
+
+            <div class="form-group">
+                <label for="username">Nome de usuário</label>
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    value="{{ user.username }}"
+                    disabled
+                >
+            </div>
+
+            <div class="form-group hidden" id="senhaAtualGroup">
+                <label for="senhaAtual">Senha Atual</label>
+                <input type="password" name="senha_atual" id="senhaAtual">
+            </div>
+
+            <div class="form-group hidden" id="novaSenhaGroup">
+                <label for="novaSenha">Nova Senha</label>
+                <input type="password" name="nova_senha" id="novaSenha">
+            </div>
+
+            <div class="form-group hidden" id="confirmarSenhaGroup">
+                <label for="confirmarSenha">Confirmar Nova Senha</label>
+                <input type="password" name="confirmar_senha" id="confirmarSenha">
+            </div>
+
+            <div id="deleteArea" class="danger-panel hidden">
+                <div class="danger-panel-title">Exclusão permanente da conta</div>
+
+                <div class="form-group">
+                    <label for="senhaDelete">Digite sua senha para confirmar</label>
+                    <input type="password" id="senhaDelete">
+                </div>
+
+                <div class="checkbox-area">
+                    <input type="checkbox" id="confirmDelete">
+                    <label for="confirmDelete">Confirmo a exclusão definitiva dos meus dados</label>
+                </div>
+            </div>
+
+            <div class="form-actions" id="mainButtons">
+                <button type="button" class="btn btn-primary" onclick="abrirAtualizarNome()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"/>
+                        <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+                    </svg>
+                    Atualizar Nome
+                </button>
+
+                <button type="button" class="btn btn-outline" onclick="abrirAtualizarSenha()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Atualizar Senha
+                </button>
+
+                <button type="button" class="btn btn-danger" onclick="abrirExcluirPerfil()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                    Excluir Perfil
+                </button>
+            </div>
+
+            <div class="form-actions hidden" id="secondaryButtons">
+                <button type="button" class="btn btn-success" onclick="confirmarAcao()">
+                    Confirmar
+                </button>
+
+                <button type="button" class="btn btn-light" onclick="window.location.href='/perfil/'">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const username = document.getElementById('username');
+const senhaAtualGroup = document.getElementById('senhaAtualGroup');
+const novaSenhaGroup = document.getElementById('novaSenhaGroup');
+const confirmarSenhaGroup = document.getElementById('confirmarSenhaGroup');
+const deleteArea = document.getElementById('deleteArea');
+const mainButtons = document.getElementById('mainButtons');
+const secondaryButtons = document.getElementById('secondaryButtons');
+const acaoInput = document.getElementById('acaoInput');
+
+function resetar() {
+    username.disabled = true;
+    senhaAtualGroup.classList.add('hidden');
+    novaSenhaGroup.classList.add('hidden');
+    confirmarSenhaGroup.classList.add('hidden');
+    deleteArea.classList.add('hidden');
+    mainButtons.classList.remove('hidden');
+    secondaryButtons.classList.add('hidden');
+}
+
+function abrirAtualizarNome() {
+    resetar();
+    limparMensagens();
+    username.disabled = false;
+    senhaAtualGroup.classList.remove('hidden');
+    mainButtons.classList.add('hidden');
+    secondaryButtons.classList.remove('hidden');
+    acaoInput.value = 'nome';
+}
+
+function abrirAtualizarSenha() {
+    resetar();
+    limparMensagens();
+    senhaAtualGroup.classList.remove('hidden');
+    novaSenhaGroup.classList.remove('hidden');
+    confirmarSenhaGroup.classList.remove('hidden');
+    mainButtons.classList.add('hidden');
+    secondaryButtons.classList.remove('hidden');
+    acaoInput.value = 'senha';
+}
+
+function abrirExcluirPerfil() {
+    resetar();
+    limparMensagens();
+    deleteArea.classList.remove('hidden');
+    mainButtons.classList.add('hidden');
+    secondaryButtons.classList.remove('hidden');
+    acaoInput.value = 'excluir';
+}
+
+function limparMensagens() {
+    const successBox = document.querySelector('.success-box');
+    if (successBox) {
+        successBox.remove();
+    }
+}
+
+function confirmarAcao() {
+    const acao = acaoInput.value;
+
+    if (acao === 'excluir') {
+        const senha = document.getElementById('senhaDelete').value;
+        const confirmar = document.getElementById('confirmDelete').checked;
+
+        if (!senha) {
+            alert('Digite sua senha.');
+            return;
+        }
+
+        if (!confirmar) {
+            alert('Confirme exclusão dos dados.');
+            return;
+        }
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/excluir-perfil/';
+
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]');
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = csrf.value;
+        form.appendChild(csrfInput);
+
+        const senhaInput = document.createElement('input');
+        senhaInput.type = 'hidden';
+        senhaInput.name = 'senha';
+        senhaInput.value = senha;
+        form.appendChild(senhaInput);
+
+        document.body.appendChild(form);
+        form.submit();
+        return;
+    }
+
+    document.getElementById('perfilForm').submit();
+}
+
+window.addEventListener('load', function () {
+    const acao = "{{ acao|default:'' }}";
+
+    if (acao === 'nome') {
+        abrirAtualizarNome();
+    }
+
+    if (acao === 'senha') {
+        abrirAtualizarSenha();
+    }
+
+    if (acao === 'excluir') {
+        abrirExcluirPerfil();
+    }
+});
+</script>
+
+{% endblock %}

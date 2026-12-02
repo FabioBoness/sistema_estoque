@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .form-container {
+        max-width: 580px;
+        margin: 0 auto;
+    }
+
+    .form-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 13.5px;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+    }
+
+    .form-actions-left {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 560px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">
+                {% if form.instance.id %}
+                    Editar Produto
+                {% else %}
+                    Cadastro de Produto
+                {% endif %}
+            </h1>
+            <p class="page-subtitle">
+                {% if form.instance.id %}
+                    Atualize as informações do item ou remova-o do estoque.
+                {% else %}
+                    Preencha os dados abaixo para registrar um novo item no seu estoque.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_nome">Nome do Produto</label>
+                {{ form.nome }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_codigo">Código</label>
+                {{ form.codigo }}
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_quantidade">Quantidade</label>
+                    {{ form.quantidade }}
+                </div>
+
+                <div class="form-group">
+                    <label for="valor_unitario">Valor Unitário</label>
+                    <input
+                        type="text"
+                        name="valor_unitario"
+                        id="valor_unitario"
+                        class="input"
+                        placeholder="R$ 0,00"
+                        value="{% if form.valor_unitario.value %}{{ form.valor_unitario.value }}{% endif %}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <div class="form-actions-left">
+                    <button type="submit" class="btn btn-success">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Salvar
+                    </button>
+
+                    {% if form.instance.id %}
+                    <button type="button" class="btn btn-light" onclick="history.back()">
+                        Voltar
+                    </button>
+                    {% endif %}
+                </div>
+
+                {% if form.instance.id %}
+                <a
+                    href="/deletar/{{ form.instance.id }}/"
+                    class="btn btn-danger"
+                    onclick="return confirmarExclusao()"
+                >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                    Excluir
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const valorInput = document.getElementById('valor_unitario');
+
+window.addEventListener('load', function () {
+    let value = valorInput.value;
+
+    if (value) {
+        value = value.replace(',', '.');
+        const parsed = parseFloat(value);
+
+        if (!isNaN(parsed)) {
+            let formatted = parsed.toFixed(2).replace('.', ',');
+            formatted = formatted.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            valorInput.value = 'R$ ' + formatted;
+        }
+    }
+});
+
+function confirmarExclusao() {
+    return confirm(
+        'Tem certeza que deseja excluir este produto?\n\nEssa ação não poderá ser desfeita.'
+    );
+}
+
+valorInput.addEventListener('input', function (e) {
+    let value = e.target.value.replace(/\D/g, '');
+
+    value = (value / 100).toFixed(2) + '';
+    value = value.replace('.', ',');
+    value = value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    e.target.value = 'R$ ' + value;
+});
+
+document.querySelector('form').addEventListener('submit', function () {
+    let value = valorInput.value;
+
+    value = value
+        .replace('R$ ', '')
+        .replace(/\./g, '')
+        .replace(',', '.');
+
+    valorInput.value = value;
+});
+</script>
+
+{% endblock %}
